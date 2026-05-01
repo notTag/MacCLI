@@ -1,0 +1,34 @@
+#!/bin/bash
+
+set -euo pipefail
+
+usage() {
+  echo "Usage: macCli <minutes|never|now>"
+  echo ""
+  echo "  <minutes>  Minutes until display turns off on power adapter (e.g. 15)"
+  echo "  never      Display never turns off on power adapter"
+  echo "  now        Lock the screen immediately"
+  exit 1
+}
+
+if [[ $# -ne 1 ]]; then
+  usage
+fi
+
+case "$1" in
+  now)
+    osascript -e 'tell application "System Events" to keystroke "q" using {command down, control down}'
+    ;;
+  never)
+    sudo pmset -c displaysleep 0
+    echo "Display sleep on power adapter set to: never"
+    ;;
+  ''|*[!0-9]*)
+    echo "Error: expected a number, 'never', or 'now'" >&2
+    exit 1
+    ;;
+  *)
+    sudo pmset -c displaysleep "$1"
+    echo "Display sleep on power adapter set to: $1 minute(s)"
+    ;;
+esac
